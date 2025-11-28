@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Send, Plus, MessageSquare, Loader2, CheckCircle2 } from "lucide-react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
+import { User, Bot } from "lucide-react";
 
 
 
@@ -307,18 +308,19 @@ const ChatbotApp = () => {
   const shouldRenderMessage = (msg) => {
     if (!msg) return false;
     if (msg.role === "tool") return false; // hide stored tool messages if any
+    if (!msg.content) return false;
     return true;
   };
 
   return (
-    <div className="flex h-screen bg-gray-900">
+    <div className="flex h-screen bg-gray-800">
       {/* Sidebar */}
-      <div className="w-64 bg-gray-950 border-r border-gray-800 flex flex-col">
-        <div className="p-4 border-b border-gray-800">
+      <div className="w-70 bg-zinc-800 border-r border-zinc-800 flex flex-col">
+        <div className="p-4 border-b border-zinc-800">
           <h1 className="text-xl font-bold text-gray-100 mb-4">AI Chatbot</h1>
           <button
             onClick={createNewChat}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-zinc-600 text-white rounded-lg hover:bg-zinc-700 transition-colors"
           >
             <Plus size={20} />
             New Chat
@@ -335,7 +337,7 @@ const ChatbotApp = () => {
               onClick={() => switchThread(threadId)}
               className={`w-full text-left px-3 py-2 rounded-lg mb-1 flex items-center gap-2 transition-colors ${
                 currentThreadId === threadId
-                  ? "bg-blue-600 text-white"
+                  ? "bg-zinc-600 text-white"
                   : "text-gray-300 hover:bg-gray-800"
               }`}
             >
@@ -347,34 +349,41 @@ const ChatbotApp = () => {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col bg-gray-900">
+      <div className="flex-1 flex flex-col bg-zinc-900 flex-wrap">
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto scroll- p-6 space-y-4 px-12 mx-10 no-scrollbar">
           {messages.filter(shouldRenderMessage).map((message, index) => (
+          <div
+            key={message.id ?? index}
+            className="flex items-start gap-3 w-full"
+          >
+            {/* Avatar */}
+            <div className="w-8 h-8 flex items-center justify-center rounded-md
+              shrink-0 mt-1"
+              style={{
+                backgroundColor: message.role === "user" ? "#facc15" : "#ef4444" // Yellow & Red
+              }}
+            >
+              {message.role === "user" ? (
+                <User size={18} className="text-black font-bold" />
+              ) : (
+                <Bot size={18} className="text-black font-bold" />
+              )}
+            </div>
+
+            {/* Message Bubble */}
             <div
-              key={message.id ?? index}
-              className={`flex ${
-                message.role === "user" ? "justify-end" : "justify-start"
+              className={`max-w-[85%] px-5 py-3 rounded-lg shadow-lg ${
+                message.role === "user"
+                  ? "dark:bg-slate-700 text-white border border-slate-800"
+                  : " text-white "
               }`}
             >
-              <div className="flex flex-col max-w-2xl space-y-1">
-                {message.content && (
-                  <div
-                    className={`max-w-2xl px-4 py-3 rounded-lg ${
-                      message.role === "user"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-800 text-gray-100 border border-gray-700"
-                    }`}
-                  >
-                    
-                      <ReactMarkdown>{message.content}</ReactMarkdown>
-                    
-
-                  </div>
-                )}
-              </div>
+              <ReactMarkdown>{message.content}</ReactMarkdown>
             </div>
-          ))}
+          </div>
+        ))}
+
 
           {/* Tool status bubble */}
           {currentTool && (
@@ -407,13 +416,19 @@ const ChatbotApp = () => {
 
           {/* Streaming AI message */}
           {streamingMessage && (
-            <div className="flex justify-start">
-              <div className="max-w-2xl px-4 py-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 flex items-center justify-center rounded-full
+                bg-gray-700 text-gray-300 border border-gray-600"
+              >
+                <Bot size={18} />
+              </div>
+              <div className="max-w-2xl px-4 py-3 rounded-lg  text-gray-100 ">
                 
                   <ReactMarkdown>{streamingMessage}</ReactMarkdown>
                 
               </div>
             </div>
+            
           )}
 
           
@@ -422,7 +437,7 @@ const ChatbotApp = () => {
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-gray-800 p-4 bg-gray-950">
+        <div className="p-4 ">
           <div className="max-w-4xl mx-auto flex gap-2">
             <input
               type="text"
@@ -431,7 +446,7 @@ const ChatbotApp = () => {
               onKeyDown={handleKeyPress}
               placeholder="Type your message..."
               disabled={false}
-              className="flex-1 px-4 py-3 border border-gray-700 bg-gray-800 text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-500"
+              className="flex-1 px-4 py-3 border border-zinc-800 bg-zinc-800 text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-500 placeholder-gray-500"
             />
             <button
               onClick={handleSendMessage}

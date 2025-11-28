@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Send, Plus, MessageSquare, Loader2, CheckCircle2 } from "lucide-react";
 import axios from "axios";
+import ReactMarkdown from "react-markdown";
+
+
 
 const API_BASE_URL = "http://127.0.0.1:8080";
 
@@ -230,7 +233,7 @@ const ChatbotApp = () => {
 
             // Normal AI content streaming
             if (parsed.content) {
-              setStreamingMessage((prev) => prev + parsed.content);
+              setStreamingMessage((prev) => prev + parsed.content.replace(/\n/g, "  \n"));
             }
           } else if (parsed.role === "tool") {
             // ❌ Hide tool content: DO NOT append parsed.content
@@ -242,7 +245,7 @@ const ChatbotApp = () => {
           } else {
             // Anything else with content, just append
             if (parsed.content) {
-              setStreamingMessage((prev) => prev + parsed.content);
+              setStreamingMessage((prev) => prev + parsed.content.replace(/\n/g, "  \n"));
             }
           }
         }
@@ -363,7 +366,10 @@ const ChatbotApp = () => {
                         : "bg-gray-800 text-gray-100 border border-gray-700"
                     }`}
                   >
-                    {message.content}
+                    
+                      <ReactMarkdown>{message.content}</ReactMarkdown>
+                    
+
                   </div>
                 )}
               </div>
@@ -403,7 +409,9 @@ const ChatbotApp = () => {
           {streamingMessage && (
             <div className="flex justify-start">
               <div className="max-w-2xl px-4 py-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700">
-                {streamingMessage}
+                
+                  <ReactMarkdown>{streamingMessage}</ReactMarkdown>
+                
               </div>
             </div>
           )}
